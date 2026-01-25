@@ -1,0 +1,19 @@
+syntax = "proto3";
+
+package ping.v1;
+
+option go_package = "gen/ping/v1;pingv1";
+
+service PingService {
+  rpc Ping(PingRequest) returns (PingReply) {}
+}
+
+message PingRequest {
+  string name = 1;
+}
+
+message PingReply {
+  string message = 1;
+  string server_lang = 2;
+  string server_time = 3; // RFC3339
+}
