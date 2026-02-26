@@ -1,0 +1,166 @@
+syntax = "proto3";
+
+package cloudber;
+
+option go_package = "cloudberpb";
+option java_multiple_files = true;
+
+enum Direction {
+  DIRECTION_UNSPECIFIED = 0;
+  UPLINK = 1;
+  DOWNLINK = 2;
+}
+
+enum FecMode {
+  FEC_NONE = 0;
+  FEC_PARITY = 1;
+  FEC_HAMMING74 = 2;
+}
+
+enum FaultMode {
+  FAULT_NONE = 0;
+  RANDOM_FLIP = 1;
+  BURST = 2;
+  DROP_FRAME = 3;
+  CORRUPT_PAYLOAD = 4;
+}
+
+enum JobStatus {
+  JOB_OK = 0;
+  JOB_FAILED = 1;
+}
+
+message FaultProfile {
+  FaultMode mode = 1;
+  uint64 seed = 2;
+
+  double flip_prob = 3;
+  double burst_prob = 4;
+  uint32 burst_len_bits = 5;
+  double drop_frame_prob = 6;
+
+  double corrupt_payload_prob = 7;
+  double truncate_prob = 8;
+}
+
+message SimulationRequest {
+  string job_id = 1;
+  uint64 num_bits = 2;
+  uint32 frame_size = 3;
+  double snr_db = 4;
+  FecMode fec_mode = 5;
+  FaultProfile fault_profile = 6;
+  uint64 bitgen_seed = 100;
+}
+
+message StageTiming {
+  string stage_name = 1;
+  double latency_ms = 2;
+}
+
+message SimulationResult {
+  string job_id = 1;
+
+  uint64 tx_bits_total = 2;
+  uint64 rx_bits_total = 3;
+  uint64 bit_errors = 4;
+  double ber = 5;
+
+  uint32 frames_total = 6;
+  uint32 frames_dropped = 7;
+
+  JobStatus status = 8;
+  string failure_reason = 9;
+
+  repeated StageTiming stage_timings = 10;
+  double total_latency_ms = 11;
+}
+
+message Frame {
+  uint32 frame_index = 1;
+  bytes payload = 2;
+}
+
+message BitGenRequest {
+  SimulationRequest sim = 1;
+}
+
+message BitGenResponse {
+  repeated Frame frames = 1;
+  uint64 tx_bits_total = 2;
+}
+
+message EncodeRequest {
+  SimulationRequest sim = 1;
+  repeated Frame frames = 2;
+}
+
+message EncodeResponse {
+  repeated Frame frames = 1;
+}
+
+message FaultInjectRequest {
+  SimulationRequest sim = 1;
+  repeated Frame frames = 2;
+}
+
+message FaultInjectResponse {
+  repeated Frame frames = 1;
+  uint32 frames_dropped = 2;
+}
+
+message DecodeRequest {
+  SimulationRequest sim = 1;
+  repeated Frame frames = 2;
+}
+
+message DecodeResponse {
+  repeated Frame frames = 1;
+}
+
+service OrchestratorService {
+  rpc RunSimulation (SimulationRequest) returns (SimulationResult);
+}
+
+service BitGenService {
+  rpc GenerateBits (BitGenRequest) returns (BitGenResponse);
+}
+
+service EncoderService {
+  rpc Encode (EncodeRequest) returns (EncodeResponse);
+}
+
+service FaultInjectorService {
+  rpc Inject (FaultInjectRequest) returns (FaultInjectResponse);
+}
+
+service DecoderService {
+  rpc Decode (DecodeRequest) returns (DecodeResponse);
+}
+
+message AnalyzeRequest {
+  SimulationRequest sim = 1;
+  repeated Frame tx_frames = 2;
+  repeated Frame rx_frames = 3;
+  uint32 frames_dropped = 4;
+}
+
+message AnalyzeResponse {
+  string job_id = 1;
+
+  uint64 tx_bits_total = 2;
+  uint64 rx_bits_total = 3;
+  uint64 bit_errors = 4;
+  double ber = 5;
+
+  uint32 frames_total = 6;
+  uint32 frames_dropped = 7;
+  uint32 duplicates_discarded = 8;
+
+  JobStatus status = 9;
+  string failure_reason = 10;
+}
+
+service AnalyzerService {
+  rpc Analyze (AnalyzeRequest) returns (AnalyzeResponse);
+}

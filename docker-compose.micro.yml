@@ -1,0 +1,69 @@
+services:
+  bitgen:
+    build:
+      context: .
+      dockerfile: bitgen/Dockerfile
+    environment:
+      BITGEN_LISTEN_ADDR: "0.0.0.0:50051"
+    ports:
+      - "50051:50051"
+
+  encoder:
+    build:
+      context: .
+      dockerfile: encoder/Dockerfile
+    environment:
+      ENCODER_LISTEN_ADDR: "0.0.0.0:50052"
+    ports:
+      - "50052:50052"
+
+  faultinjector:
+    build:
+      context: .
+      dockerfile: faultinjector/Dockerfile
+    environment:
+      FAULTINJECTOR_LISTEN_ADDR: "0.0.0.0:50053"
+    ports:
+      - "50053:50053"
+
+  decoder:
+    build:
+      context: .
+      dockerfile: decoder/Dockerfile
+    environment:
+      DECODER_LISTEN_ADDR: "0.0.0.0:50054"
+    ports:
+      - "50054:50054"
+
+  analyzer:
+    build:
+      context: .
+      dockerfile: analyzer/Dockerfile
+    environment:
+      ANALYZER_LISTEN_ADDR: "0.0.0.0:50055"
+    ports:
+      - "50055:50055"
+
+  orchestrator:
+    build:
+      context: .
+      dockerfile: orchestrator/Dockerfile
+    environment:
+      ORCH_MODE: "micro"
+      ORCH_LISTEN_ADDR: "0.0.0.0:50050"
+      ORCH_TIMEOUT_S: "15.0"
+      ORCH_MAX_RETRIES: "1"
+
+      BITGEN_ADDR: "bitgen:50051"
+      ENCODER_ADDR: "encoder:50052"
+      FAULTINJECTOR_ADDR: "faultinjector:50053"
+      DECODER_ADDR: "decoder:50054"
+      ANALYZER_ADDR: "analyzer:50055"
+    depends_on:
+      - bitgen
+      - encoder
+      - faultinjector
+      - decoder
+      - analyzer
+    ports:
+      - "50050:50050"
