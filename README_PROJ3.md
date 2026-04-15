@@ -8,6 +8,8 @@ This document describes the **additional functionality implemented for Project 3
 
 ---
 
+This project was extended from: https://github.com/Ayesha049/CSE5306-Assignment2
+
 # Overview of Additions
 
 ## 1. Two-Phase Commit (2PC)
