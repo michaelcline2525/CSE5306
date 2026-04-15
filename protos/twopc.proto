@@ -1,0 +1,50 @@
+syntax = "proto3";
+
+package twopc;
+
+service TwoPCVoteService {
+  rpc RequestVote(VoteRequest) returns (VoteResponse);
+}
+
+service TwoPCDecisionService {
+  rpc SendDecision(DecisionRequest) returns (DecisionResponse);
+  rpc FinalizeLocalDecision(DecisionRequest) returns (DecisionResponse);
+}
+
+message VoteRequest {
+  string transaction_id = 1;
+  string experiment_id = 2;
+  string coordinator_id = 3;
+  string requested_action = 4;   // e.g. "START_EXPERIMENT"
+}
+
+message VoteResponse {
+  string node_id = 1;
+  VoteDecision decision = 2;
+  string reason = 3;
+}
+
+message DecisionRequest {
+  string transaction_id = 1;
+  string experiment_id = 2;
+  string coordinator_id = 3;
+  GlobalDecision decision = 4;
+}
+
+message DecisionResponse {
+  string node_id = 1;
+  bool ok = 2;
+  string message = 3;
+}
+
+enum VoteDecision {
+  VOTE_UNKNOWN = 0;
+  VOTE_COMMIT = 1;
+  VOTE_ABORT = 2;
+}
+
+enum GlobalDecision {
+  GLOBAL_UNKNOWN = 0;
+  GLOBAL_COMMIT = 1;
+  GLOBAL_ABORT = 2;
+}

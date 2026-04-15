@@ -1,0 +1,51 @@
+syntax = "proto3";
+
+package raft;
+
+service RaftService {
+  rpc RequestVote(RequestVoteRequest) returns (RequestVoteResponse);
+  rpc AppendEntries(AppendEntriesRequest) returns (AppendEntriesResponse);
+  rpc ClientRequest(ClientRequestMessage) returns (ClientRequestResponse);
+}
+
+message LogEntry {
+  int32 index = 1;
+  int32 term = 2;
+  string operation = 3;
+}
+
+message RequestVoteRequest {
+  string candidate_id = 1;
+  int32 term = 2;
+}
+
+message RequestVoteResponse {
+  string node_id = 1;
+  int32 term = 2;
+  bool vote_granted = 3;
+}
+
+message AppendEntriesRequest {
+  string leader_id = 1;
+  int32 term = 2;
+  repeated LogEntry entries = 3;
+  int32 commit_index = 4;
+}
+
+message AppendEntriesResponse {
+  string node_id = 1;
+  int32 term = 2;
+  bool success = 3;
+}
+
+message ClientRequestMessage {
+  string client_id = 1;
+  string operation = 2;
+}
+
+message ClientRequestResponse {
+  string node_id = 1;
+  bool success = 2;
+  string message = 3;
+  string leader_id = 4;
+}

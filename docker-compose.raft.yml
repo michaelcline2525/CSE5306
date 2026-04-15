@@ -1,0 +1,52 @@
+version: "3.8"
+
+services:
+  raft1:
+    build:
+      context: .
+      dockerfile: raft/Dockerfile
+    container_name: raft1
+    environment:
+      NODE_ID: "node1"
+      RAFT_PORT: "6000"
+      PEERS: "raft2:6000,raft3:6000,raft4:6000,raft5:6000"
+
+  raft2:
+    build:
+      context: .
+      dockerfile: raft/Dockerfile
+    container_name: raft2
+    environment:
+      NODE_ID: "node2"
+      RAFT_PORT: "6000"
+      PEERS: "raft1:6000,raft3:6000,raft4:6000,raft5:6000"
+
+  raft3:
+    build:
+      context: .
+      dockerfile: raft/Dockerfile
+    container_name: raft3
+    environment:
+      NODE_ID: "node3"
+      RAFT_PORT: "6000"
+      PEERS: "raft1:6000,raft2:6000,raft4:6000,raft5:6000"
+
+  raft4:
+    build:
+      context: .
+      dockerfile: raft/Dockerfile
+    container_name: raft4
+    environment:
+      NODE_ID: "node4"
+      RAFT_PORT: "6000"
+      PEERS: "raft1:6000,raft2:6000,raft3:6000,raft5:6000"
+
+  raft5:
+    build:
+      context: .
+      dockerfile: raft/Dockerfile
+    container_name: raft5
+    environment:
+      NODE_ID: "node5"
+      RAFT_PORT: "6000"
+      PEERS: "raft1:6000,raft2:6000,raft3:6000,raft4:6000"
